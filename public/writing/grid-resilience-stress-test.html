@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When Annual Energy Is Not Enough | Neo T. Maredi</title>
+  <meta name="author" content="Neo T. Maredi">
+  <meta name="description" content="Five power portfolios, a 72-hour fuel restriction and a variable wind transfer limit. Explore the results of a synthetic seven-day grid experiment.">
+  <meta name="theme-color" content="#e6e6e2">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/writing/article.css">
+  <link rel="stylesheet" href="/writing/grid-resilience/figures.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+  <script defer src="/writing/grid-resilience/figures.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#visuals">Skip to the figures</a>
+<div class="article-shell">
+  <nav class="article-nav" aria-label="Article navigation">
+    <a class="wordmark" href="/">NEO T. MAREDI <span>/ PIPELINE → TURBINE</span></a>
+    <a href="/#writing">All writing ↗</a>
+    <button id="article-theme" type="button" hidden>Switch theme</button>
+  </nav>
+
+  <main id="visuals">
+    <header>
+      <p class="eyebrow">ENERGY / FIELD NOTES 02 &nbsp;·&nbsp; VISUAL COMPANION</p>
+      <h1>When Annual Energy Is Not Enough</h1>
+      <p class="standfirst">Matching annual energy leaves a question open. When a fuel shortage coincides with low wind and weak sunlight, how much demand can the grid still meet?</p>
+      <p class="meta">Neo T. Maredi <time datetime="2026-12-14">14 December 2026</time><strong>Seven-day simulation · Synthetic data</strong></p>
+    </header>
+
+    <section aria-labelledby="compare">
+      <div class="section-head">
+        <h2 id="compare">How much demand goes unmet?</h2>
+        <div class="switch" role="group" aria-label="Comparison period" hidden>
+          <button type="button" data-period="shock" aria-pressed="true">72-hour restriction</button>
+          <button type="button" data-period="week" aria-pressed="false">Full week</button>
+        </div>
+      </div>
+      <p class="sub">Each bar shows the total electricity shortfall in gigawatt-hours. Shorter bars mean more demand was met.</p>
+      <div class="comparison">
+        <table class="bars">
+          <caption class="sr-only">Electricity shortfall during the 72-hour restriction</caption>
+          <thead><tr><th scope="col">Portfolio</th><th scope="col">Unserved energy</th><th scope="col">GWh</th><th scope="col">Hours short</th></tr></thead>
+          <tbody>
+            <tr data-shock="21.600000" data-week="21.600000" data-hours="72" data-week-hours="72">
+              <th scope="row">Gas only</th>
+              <td class="bar"><span style="width:54.0000%"></span></td>
+              <td class="amount">21.60</td><td class="hours">72</td>
+            </tr>
+            <tr data-shock="18.053604" data-week="39.675935" data-hours="55" data-week-hours="115">
+              <th scope="row">Solar only</th>
+              <td class="bar"><span style="width:45.1340%"></span></td>
+              <td class="amount">18.05</td><td class="hours">55</td>
+            </tr>
+            <tr data-shock="14.343832" data-week="15.906950" data-hours="53" data-week-hours="63">
+              <th scope="row">Local wind mix</th>
+              <td class="bar"><span style="width:35.8596%"></span></td>
+              <td class="amount">14.34</td><td class="hours">53</td>
+            </tr>
+            <tr data-shock="12.402288" data-week="14.482710" data-hours="53" data-week-hours="69">
+              <th scope="row">Two-site mix</th>
+              <td class="bar"><span style="width:31.0057%"></span></td>
+              <td class="amount">12.40</td><td class="hours">53</td>
+            </tr>
+            <tr data-shock="5.118569" data-week="5.118569" data-hours="32" data-week-hours="32">
+              <th scope="row">Two-site mix + gas</th>
+              <td class="bar"><span style="width:12.7964%"></span></td>
+              <td class="amount">5.12</td><td class="hours">32</td>
+            </tr>
+          </tbody>
+        </table>
+        <p id="reading" aria-live="polite">During the restriction, moving half the wind capacity to a site with a milder lull reduced the shortfall by 13.5%. Both wind and battery mixes without gas still fell short for 53 hours.</p>
+      </div>
+      <p>In this seven-day simulation, available gas capacity falls from 500 MW to 125 MW at the start of day three. A 48-hour drop in wind and solar output begins a day later. The two-site mix with gas has 500 MW of extra installed capacity. Its smaller shortfall tells us little about cost.</p>
+      <details class="method">
+        <summary>What goes into each portfolio?</summary>
+        <p>Hourly demand ranges from 350 to 500 MW. Gas alone uses one 500 MW plant. Solar alone uses 1,700 MW of solar. The remaining three cases each use 1,000 MW of solar, 500 MW of wind and a 500 MW / 2,000 MWh battery.</p>
+        <p>The local case keeps all wind at one site. The two-site cases split it evenly between local and remote wind, with a 150 MW limit on imports. The last case also retains the gas plant. Each battery starts half full, credits 85% of charging energy and carries its balance from hour to hour. Gas serves residual demand before battery discharge.</p>
+        <p>All demand, fuel and weather profiles are illustrative. These figures describe one modelled week and cannot establish real grid reliability or annual outage probabilities.</p>
+        <a download href="/writing/grid-resilience/summary.csv">Download portfolio results (CSV)</a>
+      </details>
+    </section>
+
+    <section aria-labelledby="line-heading">
+      <h2 id="line-heading">How much can the line carry?</h2>
+      <p>Keep wind capacity fixed at 250 MW per site. Change the import limit to see how much electricity still goes unserved during the same 72 hours.</p>
+      <div class="transfer">
+        <div class="control" hidden>
+          <label for="limit">Remote wind import limit</label>
+          <output id="limit-value" for="limit">150 MW</output>
+          <input id="limit" type="range" min="0" max="250" step="25" value="150" aria-describedby="result" aria-valuetext="150 megawatts">
+        </div>
+        <div class="line-chart" hidden>
+          <div class="unit">Unserved energy (GWh)</div>
+          <div class="plot">
+            <div class="y-axis" aria-hidden="true"><span>18</span><span>16</span><span>14</span><span>12</span></div>
+            <svg viewBox="0 0 500 180" preserveAspectRatio="none" role="img" aria-label="Unserved energy declines with transfer capacity. The two curves flatten beyond 175 MW. The table below contains all 11 values.">
+              <path class="grid" d="M0 0H500 M0 60H500 M0 120H500 M0 180H500"/>
+              <polyline id="common-curve" class="common"/>
+              <polyline id="different-curve" class="different"/>
+              <line id="cursor" y1="0" y2="180" x1="300" x2="300"/>
+            </svg>
+            <i class="marker common" aria-hidden="true"></i>
+            <i class="marker different" aria-hidden="true"></i>
+            <div class="x-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>250</span></div>
+          </div>
+          <div class="x-title">Import limit (MW)</div>
+        </div>
+        <div class="readings" id="result" aria-live="polite" aria-atomic="true">
+          <div><span class="swatch common"></span>Same wind profile <strong id="common-value">14.34 GWh</strong></div>
+          <div><span class="swatch different"></span>Milder remote lull <strong id="different-value">12.40 GWh</strong></div>
+        </div>
+        <p id="difference">At 150 MW, the milder remote lull reduces unserved energy by 1,942 MWh compared with the same wind profile at both sites.</p>
+      </div>
+      <p>In the milder-lull case, raising the limit from 150 MW to 250 MW saves only another 43 MWh. The model gives the remote site different weather. Distance alone cannot explain the improvement.</p>
+      <details class="method">
+        <summary>All 11 transfer limits and source data</summary>
+        <table id="limits">
+          <caption>Unserved energy during the restriction, in MWh</caption>
+          <thead><tr><th scope="col">Limit (MW)</th><th scope="col">Same profile</th><th scope="col">Milder lull</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>17289.870</td><td>17289.870</td></tr>
+            <tr><th scope="row">25</th><td>15892.967</td><td>15537.619</td></tr>
+            <tr><th scope="row">50</th><td>15413.624</td><td>14145.085</td></tr>
+            <tr><th scope="row">75</th><td>14916.017</td><td>13314.700</td></tr>
+            <tr><th scope="row">100</th><td>14560.854</td><td>12858.853</td></tr>
+            <tr><th scope="row">125</th><td>14415.094</td><td>12595.307</td></tr>
+            <tr><th scope="row">150</th><td>14343.832</td><td>12402.288</td></tr>
+            <tr><th scope="row">175</th><td>14343.832</td><td>12359.733</td></tr>
+            <tr><th scope="row">200</th><td>14343.832</td><td>12359.733</td></tr>
+            <tr><th scope="row">225</th><td>14343.832</td><td>12359.733</td></tr>
+            <tr><th scope="row">250</th><td>14343.832</td><td>12359.733</td></tr>
+          </tbody>
+        </table>
+        <a download href="/writing/grid-resilience/transmission_sensitivity.csv">Download transfer results (CSV)</a>
+      </details>
+    </section>
+
+    <section aria-labelledby="model-figures">
+      <h2 id="model-figures">Five figures from the model</h2>
+      <p>Start with equal annual production. Then follow the shortfall, the transfer constraint and the energy left in storage hour by hour.</p>
+      <details class="original" open>
+        <summary><span>01</span>Annual generation</summary>
+        <figure>
+          <a href="/writing/grid-resilience/annual_energy.svg" aria-label="Open full-size figure 1, annual generation">
+            <img loading="lazy" width="648" height="288" src="/writing/grid-resilience/annual_energy.svg" alt="Three portfolios each produce an illustrative 3,723 GWh annually.">
+          </a>
+          <figcaption>All three portfolios yield 3,723 GWh before losses at assumed capacity factors of 85% for gas, 25% for solar and 35% for wind. This annual calculation excludes curtailment and losses and is separate from the hourly model.</figcaption>
+          <a class="download" download href="/writing/grid-resilience/annual_energy.svg">Download figure 1 (SVG)</a>
+        </figure>
+      </details>
+      <details class="original">
+        <summary><span>02</span>Cumulative shortfall</summary>
+        <figure>
+          <a href="/writing/grid-resilience/shortage.svg" aria-label="Open full-size figure 2, cumulative shortfall">
+            <img loading="lazy" width="720" height="288" src="/writing/grid-resilience/shortage.svg" alt="Cumulative unserved energy over seven days for the five generation portfolios, with the fuel restriction shaded.">
+          </a>
+          <figcaption>The shaded interval covers the 72-hour fuel restriction. Solar alone leaves 18.05 GWh unserved in that window, compared with 21.60 GWh for gas alone. Across all seven days, solar alone leaves 39.68 GWh unserved.</figcaption>
+          <a class="download" download href="/writing/grid-resilience/shortage.svg">Download figure 2 (SVG)</a>
+        </figure>
+      </details>
+      <details class="original">
+        <summary><span>03</span>Transmission sensitivity</summary>
+        <figure>
+          <a href="/writing/grid-resilience/transmission.svg" aria-label="Open full-size figure 3, transmission sensitivity">
+            <img loading="lazy" width="648" height="288" src="/writing/grid-resilience/transmission.svg" alt="Unserved energy decreases with remote transfer capacity, with greater improvement for different wind profiles than for a common wind profile.">
+          </a>
+          <figcaption>Both cases use 500 MW of wind capacity. The remote site has a milder wind lull in the blue series. With no imports, both cases leave 17.29 GWh unserved.</figcaption>
+          <a class="download" download href="/writing/grid-resilience/transmission.svg">Download figure 3 (SVG)</a>
+        </figure>
+      </details>
+      <details class="original">
+        <summary><span>04</span>Four hours of wind</summary>
+        <figure>
+          <a href="/writing/grid-resilience/evening.svg" aria-label="Open full-size figure 4, four hours of wind">
+            <img loading="lazy" width="648" height="288" src="/writing/grid-resilience/evening.svg" alt="The late wind profile leaves a 50 MW shortfall in the hour beginning at 23:00, while the steady profile leaves none.">
+          </a>
+          <figcaption>Each wind profile supplies 200 MWh over four hours. Demand is 100 MW and the battery starts with 200 MWh. In the late-wind case, a 50 MW deficit lasts one hour from 23:00. The extra wind at midnight arrives too late to cover those 50 MWh.</figcaption>
+          <a class="download" download href="/writing/grid-resilience/evening.svg">Download figure 4 (SVG)</a>
+        </figure>
+      </details>
+      <details class="original">
+        <summary><span>05</span>Battery charge across the week</summary>
+        <figure>
+          <a href="/writing/grid-resilience/storage.svg" aria-label="Open full-size figure 5, battery charge across the week">
+            <img loading="lazy" width="720" height="288" src="/writing/grid-resilience/storage.svg" alt="Battery state of charge fluctuates and is depleted during the simulated fuel and weather stress period.">
+          </a>
+          <figcaption>Deliverable energy carries over between days. All three batteries run out during the combined weather and fuel restrictions. The shaded period marks the fuel restriction.</figcaption>
+          <a class="download" download href="/writing/grid-resilience/storage.svg">Download figure 5 (SVG)</a>
+        </figure>
+      </details>
+    </section>
+    <p class="previous">Earlier in this series &nbsp; <a href="/writing/energy-shock-2026.html">The 2026 energy shock ↗</a></p>
+  </main>
+  <footer><a href="/#writing">← Back to all writing</a><span>Neo T. Maredi / Energy and engineering</span><a href="#visuals">Back to top ↑</a></footer>
+</div>
+</body>
+</html>

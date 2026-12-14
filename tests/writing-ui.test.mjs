@@ -6,6 +6,13 @@ import { buildSync } from 'esbuild'
 import { JSDOM } from 'jsdom'
 import { handleWritingRequest } from '../worker/index.js'
 
+function checkStaticWriting() {
+  assert.deepEqual([...document.querySelectorAll('.writing-feature')].map(link => link.getAttribute('href')), [
+    '/writing/grid-resilience-stress-test.html',
+    '/writing/energy-shock-2026.html',
+  ])
+}
+
 test('owner editor lifecycle works; anonymous and signed-in visitors never see admin controls or private drafts', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://portfolio.test/' })
   globalThis.window = dom.window; globalThis.document = dom.window.document
@@ -102,7 +109,7 @@ test('owner editor lifecycle works; anonymous and signed-in visitors never see a
       assert.equal(button('Write a post'), undefined)
       assert.equal(document.querySelector('.writing-drafts'), null)
       assert.equal(document.querySelector('.writing-empty'), null)
-      assert.equal(document.querySelector('.writing-feature').getAttribute('href'), '/writing/energy-shock-2026.html')
+      checkStaticWriting()
       assert.doesNotMatch(document.body.textContent, /Your first draft|A practical field note|A field note/)
       assert.equal(draftReads, before, 'Visitor view must not request private drafts')
       await act(async () => root.unmount())
@@ -169,11 +176,10 @@ test('public writing shows the static essay and keeps database failures visible 
       await tick()
     })
   }
-  const essay = () => document.querySelector('.writing-feature')?.getAttribute('href')
   const retry = () => [...document.querySelectorAll('button')].find(el => el.textContent.trim() === 'Retry')
   try {
     await mount()
-    assert.equal(essay(), '/writing/energy-shock-2026.html')
+    checkStaticWriting()
     assert.equal(document.querySelector('[role="alert"]'), null)
     assert.equal(retry(), undefined)
     assert.equal(document.querySelector('.writing-editor, .writing-drafts'), null)
@@ -186,15 +192,47 @@ test('public writing shows the static essay and keeps database failures visible 
       assert.match(alert.textContent, /Writing is temporarily unavailable\. Please try again\./)
       assert.doesNotMatch(alert.textContent, /edits|save|draft/i)
       assert.ok(retry(), 'Readers must be able to retry a failed feed request')
-      assert.equal(essay(), '/writing/energy-shock-2026.html')
+      checkStaticWriting()
     }
     backend = 'static'
     await act(async () => { retry().click(); await tick() })
     assert.equal(document.querySelector('[role="alert"]'), null)
-    assert.equal(essay(), '/writing/energy-shock-2026.html')
+    checkStaticWriting()
   } finally {
     await act(async () => root?.unmount())
     globalThis.fetch = originalFetch; dom.window.close()
     rmSync(compiled, { force: true })
+  }
+})
+
+test('grid companion matches model exports across both periods and all transfer limits', () => {
+  const read = path => readFileSync(new URL('../public/writing/' + path, import.meta.url), 'utf8')
+  const csv = name => read('grid-resilience/' + name + '.csv').trim().split(/\r?\n/).slice(1).map(row => row.split(','))
+  const dom = new JSDOM(read('grid-resilience-stress-test.html'), {
+    url: 'https://portfolio.test/writing/grid-resilience-stress-test.html', runScripts: 'outside-only',
+  })
+  try {
+    const { document } = dom.window
+    dom.window.eval(read('grid-resilience/figures.js'))
+    const summary = csv('summary')
+    for (const [period, index] of [['week', 4], ['shock', 1]]) {
+      document.querySelector(`[data-period="${period}"]`).click()
+      assert.deepEqual([...document.querySelectorAll('.amount')].map(e => e.textContent),
+        summary.map(row => (Number(row[index]) / 1000).toFixed(2)))
+    }
+    const control = document.getElementById('limit')
+    for (const [mw, profile, mwh] of csv('transmission_sensitivity')) {
+      control.value = mw
+      control.dispatchEvent(new dom.window.Event('input'))
+      assert.equal(document.getElementById(profile + '-value').textContent, (Number(mwh) / 1000).toFixed(2) + ' GWh')
+    }
+    const images = [...document.querySelectorAll('figure img')]
+    assert.equal(images.length, 5)
+    for (const image of images) {
+      assert.ok(image.alt)
+      assert.match(read(new URL(image.src).pathname.slice('/writing/'.length)), /<svg /)
+    }
+  } finally {
+    dom.window.close()
   }
 })

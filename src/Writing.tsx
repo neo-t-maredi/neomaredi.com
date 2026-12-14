@@ -201,6 +201,11 @@ export default function Writing({ studio = false }: { studio?: boolean }) {
         </div>
       ) : (
         <div className="writing-feed">
+          <a className="writing-feature" href="/writing/grid-resilience-stress-test.html">
+            <span className="writing-date"><time dateTime="2026-12-14">14 Dec 2026</time><span>Energy / Visuals</span></span>
+            <span className="writing-summary"><h3>When Annual Energy Is Not Enough</h3><p>Compare five power portfolios through a simulated fuel shortage and change the transfer limit on a remote wind farm.</p></span>
+            <span className="writing-read">View charts ↗</span>
+          </a>
           <a className="writing-feature" href="/writing/energy-shock-2026.html">
             <span className="writing-date"><time dateTime="2026-11-09">9 Nov 2026</time><span>Energy / Essay</span></span>
             <span className="writing-summary"><h3>Structural Inelasticity, Capacity Firming, and Systemic Resilience: Analyzing the 2026 Energy Shock</h3><p>What wind, solar and batteries can replace during a fuel shock, and what an operator must prove before retiring a gas turbine.</p></span>

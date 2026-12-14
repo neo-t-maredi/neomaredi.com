@@ -1,0 +1,119 @@
+/* These comparisons share the type, page grid and theme of the essays. */
+:root { --wind: #15615e; --track: #dfdcd2; }
+:root[data-theme="dark"] { --wind: #78cfc1; --track: #403e38; }
+[hidden] { display: none !important; }
+main { max-width: 900px; }
+header { padding-block: clamp(32px, 4vw, 58px) 28px; }
+h1 { margin-bottom: 17px; }
+.eyebrow { margin-bottom: 16px; }
+.standfirst { max-width: 68ch; margin-bottom: 20px; }
+.meta strong { color: var(--signal); font-weight: 600; }
+section { padding: 38px 0; border-bottom: 1px solid var(--line); }
+section p { max-width: 74ch; margin: 14px 0 20px; }
+h2 { margin: 0; font: 800 clamp(32px, 3vw, 40px)/1.1 'Barlow Condensed', Impact, sans-serif; color: var(--ink); }
+.section-head, .switch, .control, .readings { display: flex; align-items: center; }
+.section-head, .control { justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.switch button { font-weight: 500; padding-inline: 14px; border-color: var(--muted); }
+.switch button + button { border-left: 0; }
+.switch button[aria-pressed=true] { background: var(--ink); color: var(--surface); }
+.switch button:focus-visible { z-index: 1; }
+.sub, .method, .previous, figcaption { font: 15px/1.55 system-ui, sans-serif; color: var(--muted); }
+.sub { margin: 12px 0 20px; max-width: none; }
+.comparison, .transfer {
+  background: var(--surface); padding: clamp(18px, 3vw, 30px);
+  border-top: 2px solid var(--ink); margin: 18px 0 22px;
+}
+table { width: 100%; font: 15px/1.4 system-ui, sans-serif; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+th, td { text-align: right; padding: 10px 0; border-bottom: 1px solid var(--line); }
+th:first-child { text-align: left; }
+th { font-weight: 500; }
+thead th { color: var(--muted); font-size: 13px; padding-top: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bars thead th:nth-child(2) { text-align: left; }
+.bars th:first-child { width: 175px; }
+.bar { background: linear-gradient(to right, var(--track), var(--track)) left center / 100% 13px no-repeat; }
+.bar span { display: block; height: 13px; background: var(--muted); }
+.bars tbody tr:nth-child(3) .bar span { background: var(--signal); }
+.bars tbody tr:nth-child(4) .bar span { background: var(--wind); }
+.amount { font-size: 18px; font-weight: 650; color: var(--ink); width: 76px; }
+.hours { width: 100px; }
+#reading, #difference { margin: 20px 0 0; color: var(--ink); line-height: 1.48; font-size: 17px; }
+summary { cursor: pointer; color: var(--signal); min-height: 40px; padding: 10px 0; }
+summary:hover { color: var(--ink); }
+.method p { margin: 8px 0 12px 16px; }
+.method a { display: inline-block; margin: 6px 0 8px 16px; }
+.control, .readings { font: 15px/1.45 system-ui, sans-serif; color: var(--ink); }
+.control { gap: 6px; }
+.control output { font: 800 29px/1 'Barlow Condensed', Impact, sans-serif; color: var(--signal); }
+input[type=range] { display: block; width: 100%; margin: 0; height: 36px; accent-color: var(--signal); cursor: pointer; }
+.unit, .x-axis, .y-axis, .x-title { color: var(--muted); font: 12px/1.2 ui-monospace, monospace; }
+.unit { margin-top: 12px; }
+.plot { position: relative; height: clamp(152px, 23vw, 235px); margin: 22px 14px 0 30px; }
+.plot svg { width: 100%; height: 100%; overflow: visible; }
+.plot svg * { vector-effect: non-scaling-stroke; stroke-width: 1; stroke: var(--line); fill: none; }
+.plot polyline { stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+.common { color: var(--wind); }
+.different { color: var(--signal); }
+#common-curve { stroke-dasharray: 7 4; }
+#cursor { stroke: var(--muted); stroke-dasharray: 2 3; }
+.marker { position: absolute; width: 12px; height: 12px; transform: translate(-50%,-50%); background: currentColor; border: 2px solid var(--surface); }
+.marker.different { border-radius: 50%; }
+.y-axis, .x-axis { position: absolute; display: flex; justify-content: space-between; }
+.y-axis { flex-direction: column; inset: -7px auto -7px -27px; }
+.x-axis { top: calc(100% + 12px); width: 100%; }
+.x-axis span { display: flex; justify-content: center; width: 0; }
+.x-title { text-align: center; margin: 36px 0 20px; }
+.readings { align-items: flex-start; gap: 22px; border-block: 1px solid var(--line); padding: 16px 0; }
+.readings div { flex: 1; }
+.readings strong { display: block; font: 800 30px/1.25 'Barlow Condensed', Impact, sans-serif; font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: 23px; border-top: 3px solid; margin: 0 7px 4px 0; }
+.swatch.common { border-top-style: dashed; }
+#limits { max-width: 580px; margin: 10px auto 16px; font-size: 14px; }
+#limits caption { margin-bottom: 14px; }
+#limits td, #limits th { padding: 7px 5px; }
+#limits tr.selected { background: var(--wash); color: var(--signal); }
+.original { border-top: 1px solid var(--line); }
+.original:last-child { border-bottom: 1px solid var(--line); }
+.original summary { font: 600 17px/1.4 system-ui, sans-serif; padding: 18px 0; color: var(--ink); }
+.original summary:hover, .original summary::marker, .original summary span { color: var(--signal); }
+.original summary span { font: 14px ui-monospace, monospace; margin: 0 18px 0 8px; }
+figure { margin: 0 0 20px; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { margin: 12px 0 6px; }
+.download { font: 14px system-ui, sans-serif; }
+.previous { margin-block: 25px; }
+@media (max-width: 640px) {
+  .article-nav { gap: 11px; padding: 16px 0; }
+  .article-nav .wordmark span { display: none; }
+  .article-nav button { padding: 6px 10px; }
+  .article-nav a, .article-nav button { font-size: 13px; }
+  .article-nav .wordmark { font-size: 17px; }
+  .eyebrow { font-size: 11px; }
+  section { padding-block: 28px; }
+  .switch { width: 100%; }
+  .switch button { flex: 1 0 auto; font-size: 13px; padding-inline: 6px; }
+  .comparison, .transfer { margin-inline: -10px; padding-inline: 14px; }
+  .bars tr { display: grid; grid-template-columns: 1fr 58px 70px; align-items: baseline; }
+  .bars th, .bars td { border: 0; width: auto !important; padding: 9px 0 4px; }
+  .bars th:first-child { font-size: 14px; }
+  .bars thead th { font-size: 12px; padding-top: 0; }
+  .bars thead th:nth-child(2) { display: none; }
+  .bars .amount { font-size: 16px; }
+  .bars .bar { grid-area: 2 / 1 / 3 / -1; padding: 0; margin-bottom: 5px; }
+  .bar span { height: 9px; }
+  .readings { gap: 10px; font-size: 13px; }
+  .readings strong { font-size: 24px; }
+  .control { font-size: 14px; }
+  .control output { font-size: 24px; }
+  .swatch { display: block; margin-bottom: 7px; }
+  .original summary { font-size: 15px; }
+  .original summary span { margin-inline: 3px 8px; }
+  #limits { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar span { transition: width .24s ease; }
+}
+@media print {
+  .switch, .control input, .download { display: none; }
+  .comparison, .transfer, figure { break-inside: avoid; print-color-adjust: exact; }
+}
