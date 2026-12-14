@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When Annual Energy Is Not Enough: Stress-Testing a Diversified Grid | Neo T. Maredi</title>
+  <meta name="author" content="Neo T. Maredi">
+  <meta name="description" content="Two wind portfolios fall short for 53 hours each, but the hours differ. A seven-day synthetic grid experiment with five portfolios, hourly data and Python code.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When Annual Energy Is Not Enough: Stress-Testing a Diversified Grid">
+  <meta property="og:description" content="What a 72-hour fuel restriction reveals about wind, storage and the transmission line between two sites.">
+  <meta property="article:published_time" content="2026-12-14">
+  <link rel="canonical" href="https://neomaredi.com/writing/when-annual-energy-is-not-enough">
+  <meta name="theme-color" content="#e6e6e2">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/writing/article.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+  <style>
+    .companion { display: inline-block; margin-top: 22px; font: 600 15px/1.5 system-ui, sans-serif; }
+    .prose figure { margin: 28px 0 34px; }
+    .prose figure a { display: block; }
+    .prose img { width: 100%; height: auto; display: block; }
+    .prose figcaption, .prose caption { margin: 12px 0; text-align: left; font: 14px/1.55 system-ui, sans-serif; color: var(--muted); }
+    .prose figcaption strong, .prose caption { color: var(--ink); font-weight: 600; }
+    .prose tbody th { font-weight: 500; background: transparent; }
+    .prose tbody tr:hover { background: var(--wash); }
+    .prose .scroll { overflow-x: auto; margin: 22px 0 28px; }
+    .prose .scroll table { display: table; table-layout: auto; margin: 0; }
+    .prose .scroll td, .prose .scroll th { min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
+    .prose .scroll th:first-child { width: 30%; }
+    .prose .scroll td { white-space: nowrap; }
+    .prose .scroll caption { margin-top: 0; }
+    .prose .files { padding-left: 20px; font: 16px/1.55 system-ui, sans-serif; }
+    .prose .sources li { scroll-margin-top: 18px; }
+    @media (max-width: 540px) {
+      .prose .scroll table { font-size: 12px; }
+      .prose .scroll td, .prose .scroll th { padding: 9px 6px; }
+      .prose .wide table { min-width: 435px; }
+      .prose .scroll th:first-child { width: auto; }
+      .prose .wide::before { display: block; content: "Scroll across for all columns"; margin-bottom: 8px; font: 12px system-ui,sans-serif; color: var(--muted); }
+      .article-nav .wordmark { font-size: 17px; }
+      .article-nav { gap: 12px; padding-block: 18px; }
+      .article-nav button { padding: 6px 10px; }
+    }
+    @media print { .prose figure, .scroll { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#essay">Skip to essay</a>
+<div class="article-shell">
+<nav class="article-nav" aria-label="Article navigation">
+  <a class="wordmark" href="/">NEO T. MAREDI <span>/ PIPELINE → TURBINE</span></a>
+  <a href="/#writing">All writing</a>
+  <button id="article-theme" type="button" hidden>Switch theme</button>
+</nav>
+<main id="essay">
+<header>
+  <p class="eyebrow">ENERGY / FIELD NOTES / 02</p>
+  <h1>When Annual Energy Is Not Enough: Stress-Testing a Diversified Grid</h1>
+  <p class="standfirst">In my simulation, moving half the wind capacity to a site with a milder lull cut the electricity shortfall by 13.5% during a 72-hour fuel restriction. Both portfolios still fell short for 53 hours. Which hours changed?</p>
+  <p class="meta">Neo T. Maredi <span>Published <time datetime="2026-12-14">14 December 2026</time></span><span>Seven-day simulation · Synthetic data</span></p>
+  <a class="companion" href="/writing/grid-resilience-stress-test.html">Compare the five portfolios in the interactive charts</a>
+</header>
+<nav class="article-contents" aria-label="On this page">
+  <p>IN THIS ESSAY</p>
+  <a href="#annual">01 / Equal annual energy</a>
+  <a href="#experiment">02 / The fuel restriction</a>
+  <a href="#shortage">03 / Measuring the shortfall</a>
+  <a href="#network">04 / The transmission limit</a>
+  <a href="#storage">05 / Energy left in storage</a>
+  <a href="#cost">06 / The cost of keeping gas</a>
+  <a href="#gulf">07 / Evidence from the Gulf</a>
+  <a href="#limits">08 / What remains to be tested</a>
+  <a href="#reproduce">Model and hourly data</a>
+  <a href="#references">References</a>
+</nav>
+<article class="prose">
+  <p>At one in the morning on the fourth day of my simulation, the grid with two wind sites had more wind power available than the grid with one. It also had a 255 MWh shortfall. The single-site grid met the entire load.</p>
+  <p>The explanation was in the battery records from the previous hour.</p>
+  <p>In <a href="/writing/energy-shock-2026.html">my first essay on the 2026 energy shock</a>, I asked what it would take to replace a gas turbine without interrupting the industrial processes it supplied. Here I put that question to a small Python model. I wanted to know how much demand five different portfolios could cover through a fuel restriction, and how much a second wind site would help if the line connecting it to the load had limited capacity.</p>
+  <p>Saudi Arabia’s Optimum Energy Mix programme gives the question a practical setting. The government targets roughly half of electricity generation from renewables and half from natural gas by 2030 as it phases out liquid fuels in power generation. Those percentages describe a target for electricity produced. They tell us little about the megawatts available at a particular hour. <a class="ref" href="#ref-1">[1]</a></p>
+  <p>I used synthetic demand and weather profiles so that the assumptions are visible and easy to change. The numbers below describe an illustrative grid. They carry no estimate of how often a shortage would occur in Saudi Arabia.</p>
+
+  <h2 id="annual">1. Establishing energy equivalence</h2>
+  <p>Start with the 500 MW gas turbine from the first essay. At an assumed annual capacity factor of 85%, the turbine averages 425 MW. Over 8,760 hours that gives 3,723 GWh. A solar plant operating at an assumed 25% capacity factor would need 1,700 MW of installed capacity to match it.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Annual generation comparison">
+    <table>
+      <caption>Gross generation over a 365-day year</caption>
+      <thead><tr><th scope="col">Portfolio</th><th scope="col">Installed capacity</th><th scope="col">Average output</th><th scope="col">Energy</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Gas turbine</th><td>500 MW</td><td>425 MW</td><td>3,723 GWh</td></tr>
+        <tr><th scope="row">Solar PV</th><td>1,700 MW</td><td>425 MW</td><td>3,723 GWh</td></tr>
+        <tr><th scope="row">Wind and solar</th><td>500 MW wind<br>1,000 MW solar</td><td>425 MW</td><td>3,723 GWh</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>In the mixed case, 500 MW of wind at 35% contributes an average of 175 MW. Another 1,000 MW of solar at 25% contributes 250 MW. That is the same 425 MW, with a very different production schedule.</p>
+  <figure>
+    <a href="/writing/grid-resilience/annual_energy.svg"><img src="/writing/grid-resilience/annual_energy.svg" width="648" height="288" alt="The gas, solar and mixed portfolios each produce 3,723 GWh under the assumed capacity factors."></a>
+    <figcaption><strong>Figure 1.</strong> Annual generation before curtailment and storage losses. The seven-day simulation uses separate hourly profiles. I did not calibrate that week to these annual averages.</figcaption>
+  </figure>
+  <p>Which weather years a planner uses can change the reliability of the resulting system. Ruggles and colleagues examined that sensitivity in wind, solar and storage systems with different amounts of dispatchable generation. Their work is one reason I would test a proposed replacement across multiple weather years before assigning it a dependable capacity. <a class="ref" href="#ref-2">[2]</a></p>
+
+  <h2 id="experiment">2. Constructing the shortage scenario</h2>
+  <p>The model has one receiving grid and 168 hourly intervals. Hour 0 starts at midnight on day one. Daily demand ranges from 350 to 500 MW. At hour 48, the available output of each 500 MW gas plant falls to 125 MW. It stays there for 72 hours. That cap stands in for a fuel shortage. I do not model fuel stocks or deliveries.</p>
+  <p>At hour 72, I impose a second disruption lasting 48 hours. Solar output falls to 40% of its underlying profile. Local wind falls to 20% and remote wind to 60% of their respective profiles. The remote site has a different daily pattern and a deliberately milder lull. The model assumes this advantage. The experiment tests how much of it can reach the load.</p>
+  <div class="scroll wide" tabindex="0" role="region" aria-label="Installed capacity by portfolio">
+    <table>
+      <caption>Installed capacities before the disruption</caption>
+      <thead><tr><th scope="col">Portfolio</th><th scope="col">Gas<br>MW</th><th scope="col">Solar<br>MW</th><th scope="col">Wind<br>MW</th><th scope="col">Battery<br>MW / MWh</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Gas only</th><td>500</td><td>0</td><td>0</td><td>0 / 0</td></tr>
+        <tr><th scope="row">Solar only</th><td>0</td><td>1,700</td><td>0</td><td>0 / 0</td></tr>
+        <tr><th scope="row">Local wind mix</th><td>0</td><td>1,000</td><td>500 local</td><td>500 / 2,000</td></tr>
+        <tr><th scope="row">Two-site mix</th><td>0</td><td>1,000</td><td>250 local<br>250 remote</td><td>500 / 2,000</td></tr>
+        <tr><th scope="row">Two-site mix + gas</th><td>500</td><td>1,000</td><td>250 local<br>250 remote</td><td>500 / 2,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The line can deliver up to 150 MW of remote wind in the baseline case. In each hour, local renewables and available imports serve the load first. Gas then covers as much residual demand as the fuel limit allows. The battery discharges last. Only surplus renewable energy can charge it.</p>
+  <p>Each battery begins the week half full, with 1,000 MWh available to deliver. I account for round-trip losses when charging. For each 100 MWh taken in, the battery gains 85 MWh of usable energy. That 85% comes from the 2024 Annual Technology Baseline for utility-scale storage. It is a planning assumption. <a class="ref" href="#ref-3">[3]</a></p>
+  <p>There is a regional precedent for the size I chose. In April 2026, Saudi Power Procurement Company opened qualification for six battery projects, each rated at 500 MW and 2,000 MWh. That announcement describes procurement. I treat commissioned capacity separately below. <a class="ref" href="#ref-4">[4]</a></p>
+
+  <h2 id="shortage">3. Measuring the shortfall</h2>
+  <p>Energy not served (ENS) is the sum of the demand left unmet in each interval. In an hourly model, a 100 MW deficit sustained for one interval adds 100 MWh to the total. The count of shortage hours gives each affected hour the same weight, regardless of the deficit.</p>
+  <p class="formula"><strong>A check on the gas-only case.</strong> Over the three days, demand totals 30,600 MWh. The restricted turbine supplies 125 MW × 72 hours = 9,000 MWh. The difference is 21,600 MWh, or 21.60 GWh.</p>
+  <div class="scroll wide" tabindex="0" role="region" aria-label="Modelled shortfalls and hours of shortage">
+    <table id="portfolio-results">
+      <caption>Model results for the 72-hour restriction and the full week</caption>
+      <thead><tr><th scope="col">Portfolio</th><th scope="col">72-hour ENS<br>GWh</th><th scope="col">Hours short<br>out of 72</th><th scope="col">Weekly ENS<br>GWh</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Gas only</th><td>21.60</td><td>72</td><td>21.60</td></tr>
+        <tr><th scope="row">Solar only</th><td>18.05</td><td>55</td><td>39.68</td></tr>
+        <tr><th scope="row">Local wind mix</th><td>14.34</td><td>53</td><td>15.91</td></tr>
+        <tr><th scope="row">Two-site mix</th><td>12.40</td><td>53</td><td>14.48</td></tr>
+        <tr><th scope="row">Two-site mix + gas</th><td>5.12</td><td>32</td><td>5.12</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Look at the solar-only case. It leaves less demand unserved than gas during the 72-hour restriction. Extend the comparison to the full week and the order reverses. The turbine recovers its full output capability at hour 120. The solar-only grid has no way to carry a midday surplus into the night.</p>
+  <figure>
+    <a href="/writing/grid-resilience/shortage.svg"><img loading="lazy" src="/writing/grid-resilience/shortage.svg" width="720" height="288" alt="Cumulative unserved energy reaches 39.68 GWh for solar alone and 21.60 GWh for gas alone over seven days."></a>
+    <figcaption><strong>Figure 2.</strong> Cumulative energy not served for five synthetic portfolios. The shaded interval covers the fuel restriction. A flat line means no further shortfall accumulated during that interval.</figcaption>
+  </figure>
+  <p>All five portfolios leave some load unserved. Retaining the gas plant alongside the two wind sites produces the lowest shortage, 5.12 GWh. It also adds 500 MW of installed capacity to the portfolio. The result gives us no basis to call that configuration the cheapest.</p>
+  <p><a href="/writing/grid-resilience-stress-test.html#compare">Switch between the 72-hour and seven-day results</a> or <a href="/writing/grid-resilience/summary.csv" download>download the summary CSV</a>.</p>
+  <p>For the portfolios without a gas plant, the restriction simply sets the clock for the comparison. Cutting the fuel supply cannot cause a shortage in a system that uses no fuel. Those portfolios run short when available wind, solar and stored energy fall below demand.</p>
+
+  <h2 id="network">4. How much can the line carry?</h2>
+  <p>I moved half the wind capacity to a second site and ran the week twice at each import limit. In the first run the remote turbines experience exactly the same wind as the local turbines. In the second they follow the different profile with the milder lull. The solar plant, battery, demand and total installed wind capacity stay the same.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Transfer limit sensitivity">
+    <table id="transfer-results">
+      <caption>Energy not served during the 72 hours, in GWh</caption>
+      <thead><tr><th scope="col">Import limit</th><th scope="col">Identical wind profiles</th><th scope="col">Different wind profiles</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">0 MW</th><td>17.29</td><td>17.29</td></tr>
+        <tr><th scope="row">50 MW</th><td>15.41</td><td>14.15</td></tr>
+        <tr><th scope="row">100 MW</th><td>14.56</td><td>12.86</td></tr>
+        <tr><th scope="row">150 MW</th><td>14.34</td><td>12.40</td></tr>
+        <tr><th scope="row">250 MW</th><td>14.34</td><td>12.36</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>With the line unavailable, both cases lose access to 250 MW of installed wind capacity. At a 150 MW limit, duplicating the local profile gives the same 14.34 GWh shortfall as keeping every turbine at home. The different profile cuts that to 12.40 GWh. Using the unrounded figures, that saves 1,942 MWh, or 13.5%.</p>
+  <p>How much of that gain comes from siting the turbines further apart? This experiment cannot say. I changed both the timing of production and the severity of the lull. A second site with identical weather gives no improvement here, even with enough transmission capacity to carry its entire output.</p>
+  <figure>
+    <a href="/writing/grid-resilience/transmission.svg"><img loading="lazy" src="/writing/grid-resilience/transmission.svg" width="648" height="288" alt="At a 150 MW import limit the shortfall is 14.34 GWh for identical profiles and 12.40 GWh for different profiles."></a>
+    <figcaption><strong>Figure 3.</strong> Eleven transfer limits, each tested with two wind profiles. The curves meet at zero because the receiving grid gets no remote power.</figcaption>
+  </figure>
+  <p>Increasing the line limit from 150 to 250 MW saves just 43 MWh more in the different-profile case. <a href="/writing/grid-resilience-stress-test.html#line-heading">Try the transfer limits yourself.</a> I would want to see many more weeks, including outages and congestion elsewhere on the network, before deciding what line to build.</p>
+  <p>There is a useful regional comparison. The GCC Interconnection Authority reports that it supported member networks in 172 emergency cases during 2025. That count tells us how often the interconnection helped. It cannot tell us how much neighbouring systems could spare during a simultaneous shortage across the Gulf. The 150 MW limit here is my own assumption. <a class="ref" href="#ref-5">[5]</a></p>
+
+  <h2 id="storage">5. What was left in the battery?</h2>
+  <p>The two wind portfolios each fall short in 53 of the 72 hours. When I lined up the hourly records, only 52 of those hours matched. The two exceptions both occur at 01:00, exactly a day apart. Demand is 372 MW to the nearest megawatt, with no solar output in either hour.</p>
+  <div class="scroll wide" tabindex="0" role="region" aria-label="Battery balances and unmet demand at hours 49 and 73">
+    <table id="hour-results">
+      <caption>The two hours when only one portfolio meets demand</caption>
+      <thead><tr><th scope="col">Hour and wind sites</th><th scope="col">Wind delivered<br>MW</th><th scope="col">Opening charge<br>MWh</th><th scope="col">Shortfall<br>MWh</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">49 · One site</th><td>178.7</td><td>139.0</td><td>54.3</td></tr>
+        <tr><th scope="row">49 · Two sites</th><td>239.3</td><td>232.4</td><td>0.0</td></tr>
+        <tr><th scope="row">73 · One site</th><td>56.1</td><td>490.7</td><td>0.0</td></tr>
+        <tr><th scope="row">73 · Two sites</th><td>87.0</td><td>29.8</td><td>255.2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>At hour 49, the second site helps cover the load. By hour 73, the advantage has switched. The single-site battery begins that hour with 490.7 MWh. It can supply the 315.9 MWh left after wind. The two-site battery has only 29.8 MWh left to cover a gap of about 285 MWh. That is where the 255 MWh shortfall in the opening paragraph comes from.</p>
+  <p>A smaller example from the first essay makes the timing easier to see. Give a 100 MW, 400 MWh battery a starting charge of 200 MWh. Ask it and a wind farm to serve a steady 100 MW from 21:00 to 01:00. In one case the wind farm supplies 50 MW each hour. In the other it supplies 0, 0, 50 and 150 MW. Both profiles produce 200 MWh.</p>
+  <figure>
+    <a href="/writing/grid-resilience/evening.svg"><img loading="lazy" src="/writing/grid-resilience/evening.svg" width="648" height="288" alt="Steady wind covers the four hours with the battery. Late wind leaves a 50 MW gap at 23:00."></a>
+    <figcaption><strong>Figure 4.</strong> With late wind the battery empties in the first two hours. The 50 MWh surplus at midnight arrives an hour too late to cover the 50 MWh deficit at 23:00.</figcaption>
+  </figure>
+  <figure>
+    <a href="/writing/grid-resilience/storage.svg"><img loading="lazy" src="/writing/grid-resilience/storage.svg" width="720" height="288" alt="All three batteries run out of usable energy at some point during the combined gas and weather restrictions."></a>
+    <figcaption><strong>Figure 5.</strong> Back in the seven-day experiment, each point records the usable energy left at the end of the hour. The battery carries its balance across midnight.</figcaption>
+  </figure>
+  <p>Saudi Energy reported commissioning 8 GWh of battery storage in 2025 across Bisha, Jazan, Khamis Mushait and Najran. <a class="ref" href="#ref-6">[6]</a> To estimate what those assets could supply at 01:00, I would need their discharge limits, their charge at that hour and a path to the load. The capacity figure alone leaves all three questions open.</p>
+
+  <h2 id="cost">6. What would it cost to keep the turbine?</h2>
+  <p>Adding the 500 MW gas turbine to the two-site mix reduces the number of shortage hours from 53 to 32. Even a turbine limited to 125 MW can supply part of the residual demand and leave energy in the battery for later. Keeping that option means paying to maintain a plant that may run infrequently. How much is it worth?</p>
+  <p>The Saudi power purchase agreements announced in July 2025 put the levelised cost of electricity for Bisha solar PV at about US$12.90/MWh and Starah wind at US$20.57/MWh. The announcement reports 1.28989 and 2.05712 US cents per kWh respectively. Multiplying each by ten gives dollars per MWh. <a class="ref" href="#ref-7">[7]</a></p>
+  <p>Those figures price generation at two projects. An industrial customer who needs continuous supply is asking a different question. How much will it cost to cover the hours when neither project can deliver enough power?</p>
+  <p>Alhadhrami and colleagues modelled generation, storage and transmission together for Saudi Arabia, including constraints on land and material availability. The IEA also describes the need for flexibility and network investment as shares of wind and solar grow. <a class="ref" href="#ref-8">[8]</a> <a class="ref" href="#ref-9">[9]</a></p>
+  <p>I would compare the cost of keeping the turbine available with the cost of extra storage, transmission, generation or flexible demand. Each option would have to serve the same load to the same reliability standard. My model measures shortfalls and gas generation. It cannot put a price on retiring the turbine.</p>
+
+  <h2 id="gulf">7. Testing the assumptions in the Gulf</h2>
+  <p>Saudi Energy reported about 12.3 GW of grid-connected renewable capacity at the end of 2025. <a class="ref" href="#ref-6">[6]</a> For the two-site result, the most important question is whether a remote site would actually have wind in the hours when the local site and battery fall short.</p>
+  <p>Gandham and colleagues studied wind across the Arabian Peninsula at 5 km resolution. They compared atmospheric reanalysis for 1980–2019 with available observations at hub height and identified recurring periods of low wind along parts of the western coast. The paper appeared in 2026. Its weather record ends in 2019. <a class="ref" href="#ref-10">[10]</a></p>
+  <p>Elkadeem and colleagues used ERA5 weather data and spatial constraints to assess Saudi sites. They found promising solar resources in the north and wind resources in the east. <a class="ref" href="#ref-11">[11]</a> Those findings suggest where to look. Whether those resources would compensate for a specific shortage still requires an hour-by-hour comparison.</p>
+  <p>I would start with Al Jouf, the western coast and the Eastern Province. I would line up the same timestamps across all three regions, convert the weather records to output using equipment performance curves, then apply actual demand and transfer constraints. The test would be whether the sites run short together and whether the network can carry any surplus.</p>
+  <p>Demand can change too. A KAPSARC study projects that, under its deployment and demand assumptions, the average daily gap between maximum and minimum net load could roughly triple between 2025 and 2030. Net load is the demand left after variable renewable production. <a class="ref" href="#ref-12">[12]</a> An industrial operator might be able to move some consumption to hours with spare generation. I held demand fixed across portfolios, so this experiment gives no estimate of that benefit.</p>
+
+  <h2 id="limits">8. What remains to be tested</h2>
+  <p>This is one deterministic week with a single receiving load. A cap on remote imports is the entire network model. I leave out transmission losses, equipment outages, fuel inventories, generator start-up constraints and operating reserves. The dispatch order is fixed. Each battery gets an initial energy allowance and can finish the week with less energy than it started with.</p>
+  <p>A retirement study would need several years of aligned demand and weather data, credible fuel and equipment outages, and a network model that represents the paths between generation and customers. It would need to estimate the likelihood and size of shortages across those conditions. Frequency and voltage stability require separate tests.</p>
+  <p>For an operator, I would start with the shift log. At 01:00 on day four, how much power could reach the equipment, how long could it stay on, and when could the battery recharge? In this example the two-site portfolio served more energy over three days and still missed that particular hour. Whether a process can tolerate that interruption belongs in the decision about retiring the turbine.</p>
+
+  <h2 id="reproduce">Reproduce the results</h2>
+  <p><a href="https://github.com/neo-t-maredi/neomaredi.com/tree/portfolio-recovery-2026-11-13/analysis/grid-resilience">Get the Python model and run instructions on GitHub</a>. The tests check the hourly energy balance, the two exceptional hours and the results against the published tables. The annual calculation and the four-hour evening example are separate from the simulated week.</p>
+  <ul class="files">
+    <li><a href="/writing/grid-resilience/hourly.csv" download>Hourly records (CSV)</a> · 168 hours for each of five portfolios. For the opening battery balance at hour 73, read <code>soc</code> at the end of hour 72.</li>
+    <li><a href="/writing/grid-resilience/summary.csv" download>Portfolio totals (CSV)</a> · The fuel restriction covers hours 48 to 119 inclusive. A shortage hour has more than 0.00000001 MW unmet to exclude rounding noise.</li>
+    <li><a href="/writing/grid-resilience/transmission_sensitivity.csv" download>Transfer limits (CSV)</a> · Two profiles at 11 import limits from 0 to 250 MW.</li>
+  </ul>
+  <p>The files and charts label the local wind mix “Mixed + battery”, the two-site mix “Spread + battery” and the two-site mix with gas “Spread + retained gas”. I calculated differences and percentages before rounding the displayed values.</p>
+
+  <h2 id="references">References</h2>
+  <ol class="sources">
+    <li id="ref-1">Saudi National Platform. <a href="https://my.gov.sa/en/content/power-electricity">Power and Electricity</a>, energy mix programme. See also the <a href="https://www.spa.gov.sa/en/N2209472">Saudi Press Agency’s account of the 2030 generation target</a> (2024).</li>
+    <li id="ref-2">Ruggles, T. H. et al. (2024). <a href="https://doi.org/10.1016/j.adapen.2024.100185">Planning reliable wind- and solar-based electricity systems</a>. <em>Advances in Applied Energy</em> 15, 100185. <a href="https://eprints.ncl.ac.uk/300560">Newcastle University repository</a>.</li>
+    <li id="ref-3">National Renewable Energy Laboratory (2024). <a href="https://atb.nlr.gov/electricity/2024/utility-scale_battery_storage">Annual Technology Baseline, Utility-Scale Battery Storage</a>. See “Round-Trip Efficiency” for the 85% assumption.</li>
+    <li id="ref-4">Saudi Press Agency (22 April 2026). <a href="https://spa.gov.sa/en/N2568317">Principal Buyer Launches Qualification for 12,000 MWh Second Group of Battery Energy Storage Projects</a>. Ratings per project and stage of procurement.</li>
+    <li id="ref-5">GCC Interconnection Authority. <a href="https://gccia.com.sa/wp-content/uploads/2026/08/Annual-Report-English-Arabic.pdf#page=36">2025 Annual Report</a> (PDF), p. 36. Emergency support to member networks.</li>
+    <li id="ref-6">Saudi Energy (4 March 2026). <a href="https://www.se.com.sa/-/media/sec/Investors/Earning-Reports/SE-Saudi-Energy---FY2025-Earnings-Release---Revised_Final.ashx#page=4">FY 2025 Earnings Release</a> (PDF), p. 4, transmission highlights. See also <a href="https://www.vision2030.gov.sa/media/ecdjfopq/vision2030_annual_report_2025_en.pdf#page=133">Saudi Vision 2030, Annual Report 2025</a> (PDF), p. 133.</li>
+    <li id="ref-7">Saudi National Platform (14 July 2025). <a href="https://my.gov.sa/en/news/635185">Power purchase agreements for seven new renewable energy projects</a>. Bisha and Starah project costs in US cents per kWh. The <a href="https://www.pif.gov.sa/en/news-and-insights/newswire/2025/acwa-power-badeel-and-sapco-to-invest-approximately-8-3-billion-to-develop-15000-mw-of-renewable-energy-projects-in-saudi-arabia/">Public Investment Fund announcement</a> lists project capacities.</li>
+    <li id="ref-8">Alhadhrami, K. et al. (2026). <a href="https://doi.org/10.1016/j.energy.2026.140067">Achieving net-zero in Saudi Arabia’s power sector by 2060 considering land and mineral availability</a>. <em>Energy</em> 345, 140067. Abstract, model scope.</li>
+    <li id="ref-9">International Energy Agency (18 September 2024). <a href="https://www.iea.org/reports/integrating-solar-and-wind">Integrating Solar and Wind: Global experience and emerging challenges</a>. Executive summary on flexibility and grids.</li>
+    <li id="ref-10">Gandham, H., Dasari, H. P., Alfadda, A. and Hoteit, I. (2026). <a href="https://www.nature.com/articles/s41598-026-44961-z">High-resolution assessment of wind energy resources over the Arabian Peninsula</a>. <em>Scientific Reports</em> 16, 15257. Reanalysis period, validation and wind droughts.</li>
+    <li id="ref-11">Elkadeem, M. R. et al. (2025). <a href="https://doi.org/10.1016/j.apenergy.2025.125277">A spatio-temporal decision-making model for solar, wind, and hybrid systems – A case study of Saudi Arabia</a>. <em>Applied Energy</em> 383, 125277. <a href="https://pure.kfupm.edu.sa/en/publications/a-spatio-temporal-decision-making-model-for-solar-wind-and-hybrid/">KFUPM abstract</a>, regional siting results.</li>
+    <li id="ref-12">Petitet, M., Wachon, S. and Khedim, K. (April 2026). <a href="https://www.kapsarc.org/our-offerings/publications/evaluation-and-role-of-industrial-demand-response-in-saudi-arabia/">Evaluation and Role of Industrial Demand Response in Saudi Arabia</a>. KAPSARC discussion paper, DOI 10.30573/KS--2026-DP17. <a href="https://www.kapsarc.org/media/au0hgriy/dp00535-v3.pdf#page=16">Figure 3 and Table 3 (PDF)</a> quantify the projected change in daily net load.</li>
+  </ol>
+</article>
+</main>
+<footer><a href="/#writing">← Back to all writing</a><a href="/writing/grid-resilience-stress-test.html">Explore the interactive charts</a><a href="#essay">Back to top ↑</a></footer>
+</div>
+<script>
+  const toggle = document.getElementById('article-theme')
+  function syncTheme() {
+    const dark = document.documentElement.dataset.theme === 'dark'
+    toggle.textContent = dark ? 'Light' : 'Dark'
+    toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme')
+  }
+  syncTheme()
+  toggle.hidden = false
+  toggle.addEventListener('click', () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem('theme', document.documentElement.dataset.theme) } catch {}
+    syncTheme()
+  })
+</script>
+</body>
+</html>

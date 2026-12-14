@@ -8,7 +8,7 @@ import { handleWritingRequest } from '../worker/index.js'
 
 function checkStaticWriting() {
   assert.deepEqual([...document.querySelectorAll('.writing-feature')].map(link => link.getAttribute('href')), [
-    '/writing/grid-resilience-stress-test.html',
+    '/writing/when-annual-energy-is-not-enough.html',
     '/writing/energy-shock-2026.html',
   ])
 }
@@ -233,6 +233,57 @@ test('grid companion matches model exports across both periods and all transfer 
       assert.match(read(new URL(image.src).pathname.slice('/writing/'.length)), /<svg /)
     }
   } finally {
+    dom.window.close()
+  }
+})
+
+test('second essay links to its evidence and matches the published model results', () => {
+  const read = path => readFileSync(new URL('../public' + path, import.meta.url), 'utf8')
+  const essay = '/writing/when-annual-energy-is-not-enough.html'
+  const companion = '/writing/grid-resilience-stress-test.html'
+  const dom = new JSDOM(read(essay), { url: 'https://portfolio.test' + essay })
+  const charts = new JSDOM(read(companion))
+  try {
+    const { document } = dom.window
+    const all = selector => [...document.querySelectorAll(selector)]
+    assert.ok(document.querySelector('a[href="' + companion + '"]'))
+    assert.ok(charts.window.document.querySelector('a[href="' + essay + '"]'))
+    for (const link of all('a[href^="#"]')) assert.equal(all(link.hash).length, 1, link.hash)
+    const sources = all('.sources > li')
+    assert.equal(sources.length, 12)
+    sources.forEach((source, i) => {
+      assert.equal(source.id, 'ref-' + (i + 1))
+      assert.ok(source.querySelector('a[href^="https://"]'))
+      assert.ok(document.querySelector('.ref[href="#' + source.id + '"]'))
+    })
+    const figures = all('figure img')
+    assert.equal(figures.length, 5)
+    for (const image of figures) {
+      assert.ok(image.alt)
+      assert.equal(image.closest('a').href, image.src)
+      assert.match(read(new URL(image.src).pathname), /<svg /)
+    }
+    const csv = name => {
+      const path = '/writing/grid-resilience/' + name + '.csv'
+      assert.ok(document.querySelector('a[download][href="' + path + '"]'))
+      return read(path).trim().split(/\r?\n/).slice(1).map(row => row.split(','))
+    }
+    const cells = id => all('#' + id + ' tbody tr').map(row => [...row.cells].slice(1).map(cell => cell.textContent))
+    const gwh = value => (Number(value) / 1000).toFixed(2)
+    assert.deepEqual(cells('portfolio-results'), csv('summary').map(row => [gwh(row[1]), row[2], gwh(row[4])]))
+    const limits = csv('transmission_sensitivity')
+    const transfer = all('#transfer-results tbody th').map(th => th.textContent.split(' ')[0])
+    assert.deepEqual(cells('transfer-results'), transfer.map(mw =>
+      ['common', 'different'].map(profile => gwh(limits.find(r => r[0] === mw && r[1] === profile)[2]))))
+    const hourly = csv('hourly')
+    assert.equal(hourly.length, 840)
+    const hours = [49, 73].flatMap(hour => ['Mixed + battery', 'Spread + battery'].map(portfolio => {
+      const row = h => hourly.find(r => r[0] === portfolio && Number(r[1]) === h)
+      return [row(hour)[4], row(hour - 1)[8], row(hour)[9]].map(n => Number(n).toFixed(1))
+    }))
+    assert.deepEqual(cells('hour-results'), hours)
+  } finally {
+    charts.window.close()
     dom.window.close()
   }
 })

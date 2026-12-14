@@ -201,10 +201,10 @@ export default function Writing({ studio = false }: { studio?: boolean }) {
         </div>
       ) : (
         <div className="writing-feed">
-          <a className="writing-feature" href="/writing/grid-resilience-stress-test.html">
-            <span className="writing-date"><time dateTime="2026-12-14">14 Dec 2026</time><span>Energy / Visuals</span></span>
-            <span className="writing-summary"><h3>When Annual Energy Is Not Enough</h3><p>Compare five power portfolios through a simulated fuel shortage and change the transfer limit on a remote wind farm.</p></span>
-            <span className="writing-read">View charts ↗</span>
+          <a className="writing-feature" href="/writing/when-annual-energy-is-not-enough.html">
+            <span className="writing-date"><time dateTime="2026-12-14">14 Dec 2026</time><span>Energy / Essay</span></span>
+            <span className="writing-summary"><h3>When Annual Energy Is Not Enough: Stress-Testing a Diversified Grid</h3><p>Two wind portfolios fell short for 53 hours each in a simulation. Only 52 of those hours overlapped. The battery records explain why.</p></span>
+            <span className="writing-read">Read essay ↗</span>
           </a>
           <a className="writing-feature" href="/writing/energy-shock-2026.html">
             <span className="writing-date"><time dateTime="2026-11-09">9 Nov 2026</time><span>Energy / Essay</span></span>
